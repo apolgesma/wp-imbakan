@@ -1,0 +1,13 @@
+{
+  "name": "imbakan-qa",
+  "private": true,
+  "description": "Browser checks for the Imbakan theme (Playwright driving the system Chrome).",
+  "scripts": {
+    "shots": "node shots.js http://imbakan.test/ ./out",
+    "test": "node checks.js http://imbakan.test/ ./out",
+    "screenshots": "node screenshots.js http://imbakan.test/ ../../screenshots ../../wp-content/themes/imbakan"
+  },
+  "devDependencies": {
+    "playwright-core": "1.47.2"
+  }
+}

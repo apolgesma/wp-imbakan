@@ -1,0 +1,17 @@
+# Whitelist: only the theme, QA tools, screenshots and docs are tracked.
+# WordPress core, uploads, other themes/plugins and wp-config.php (database password) never are.
+/*
+!/.gitignore
+!/README.md
+!/PLAN.md
+!/phpcs.xml.dist
+!/screenshots/
+!/tools/
+!/wp-content/
+/wp-content/*
+!/wp-content/themes/
+/wp-content/themes/*
+!/wp-content/themes/imbakan/
+
+/tools/qa/node_modules/
+/tools/qa/out/
