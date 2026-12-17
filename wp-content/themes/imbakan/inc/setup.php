@@ -105,12 +105,89 @@ function imbakan_robots_txt( $output ) {
 add_filter( 'robots_txt', 'imbakan_robots_txt', 99 );
 
 /**
+ * Trim text to a meta description: plain text, at most about 160 characters, cut at a word.
+ *
+ * @param string $text Text or HTML.
+ * @return string
+ */
+function imbakan_trim_description( $text ) {
+	$text = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( (string) $text ) ) ) );
+	if ( mb_strlen( $text ) <= 160 ) {
+		return $text;
+	}
+	$cut = mb_substr( $text, 0, 157 );
+	$cut = preg_replace( '/\s+\S*$/u', '', $cut );
+	return rtrim( $cut, ' ,;:.-–—' ) . '…';
+}
+
+/**
+ * Meta description for the current view. Every template gets one: written text first (excerpt,
+ * term description), then one built from the page's facts, then the site description.
+ *
+ * @return string
+ */
+function imbakan_meta_description() {
+	$business = trim( imbakan_mod( 'business_name' ) . ' ' . imbakan_mod( 'business_kind' ) );
+	$place    = trim( imbakan_mod( 'city' ) . ', ' . imbakan_mod( 'region' ), ', ' );
+	$text     = '';
+
+	if ( is_front_page() ) {
+		$text = imbakan_mod( 'tagline' );
+	} elseif ( is_singular( 'imbakan_unit' ) ) {
+		$post  = get_queried_object();
+		$text  = has_excerpt( $post ) ? get_the_excerpt( $post ) : '';
+		$width = (float) get_post_meta( $post->ID, '_imbakan_width', true );
+		$depth = (float) get_post_meta( $post->ID, '_imbakan_depth', true );
+		$type  = (string) get_post_meta( $post->ID, '_imbakan_type', true );
+		if ( ! $text && $width && $depth && array_key_exists( $type, imbakan_unit_types() ) ) {
+			$unit  = array(
+				'size' => imbakan_num( $width ) . '×' . imbakan_num( $depth ),
+				'type' => $type,
+			);
+			$price = (float) get_post_meta( $post->ID, '_imbakan_price', true );
+			$fits  = (string) get_post_meta( $post->ID, '_imbakan_fits', true );
+			/* translators: 1: unit name, e.g. 10×10 climate-controlled, 2: business name, 3: city and state. */
+			$text = sprintf( __( '%1$s storage at %2$s in %3$s.', 'imbakan' ), ucfirst( imbakan_unit_name( $unit ) ), $business, $place );
+			if ( $price ) {
+				/* translators: %s: monthly price. */
+				$text .= ' ' . sprintf( __( '%s a month, reserve online with no card.', 'imbakan' ), imbakan_money( $price ) );
+			}
+			if ( $fits ) {
+				$text .= ' ' . $fits;
+			}
+		}
+	} elseif ( is_singular() ) {
+		$post = get_queried_object();
+		$text = has_excerpt( $post ) ? get_the_excerpt( $post ) : $post->post_content;
+	} elseif ( is_post_type_archive( 'imbakan_unit' ) ) {
+		/* translators: 1: business name, 2: city and state. */
+		$text = sprintf( __( 'Every storage unit size at %1$s in %2$s, climate-controlled and drive-up, with monthly prices, what fits and how many are left.', 'imbakan' ), $business, $place );
+	} elseif ( is_category() || is_tag() || is_tax() ) {
+		$text = term_description();
+		if ( ! trim( wp_strip_all_tags( $text ) ) ) {
+			/* translators: 1: category or tag name, 2: business name. */
+			$text = sprintf( __( 'Articles about %1$s from %2$s.', 'imbakan' ), single_term_title( '', false ), $business );
+		}
+	} elseif ( is_search() ) {
+		/* translators: 1: search terms, 2: business name. */
+		$text = sprintf( __( 'Search results for “%1$s” on the %2$s website.', 'imbakan' ), get_search_query( false ), $business );
+	} elseif ( is_404() ) {
+		/* translators: %s: business name. */
+		$text = sprintf( __( 'This page could not be found. Find unit sizes, prices and directions to %s from here.', 'imbakan' ), $business );
+	} elseif ( is_home() || is_archive() ) {
+		/* translators: 1: archive title, 2: business name. */
+		$text = sprintf( __( 'News and storage tips from %2$s. %1$s.', 'imbakan' ), wp_strip_all_tags( is_home() ? single_post_title( '', false ) : get_the_archive_title() ), $business );
+	}
+
+	$text = imbakan_trim_description( $text );
+	return '' !== $text ? $text : imbakan_trim_description( imbakan_mod( 'tagline' ) );
+}
+
+/**
  * Meta description and theme colour.
  */
 function imbakan_head_meta() {
-	if ( is_front_page() ) {
-		printf( '<meta name="description" content="%s">' . "\n", esc_attr( imbakan_mod( 'tagline' ) ) );
-	}
+	printf( '<meta name="description" content="%s">' . "\n", esc_attr( imbakan_meta_description() ) );
 	echo '<meta name="theme-color" content="#182033">' . "\n";
 	if ( ! has_site_icon() ) {
 		// The brand mark, so browsers don't fetch /favicon.ico (which WordPress redirects to its own logo).
