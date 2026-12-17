@@ -162,7 +162,7 @@ Run on 2026-12-03 against the local site, with the installed Chrome driven by Pl
 | Calculator geometry (`calc-check.js`) | Pass: every packing of every preset in every size, plus 400 random item mixes in every size, has no overlaps, nothing outside the floor or in the walkway, and every piece placed. |
 | Units post vs. samples | Pass: a test unit replaced the samples on the front page, its single page and `/units/` returned 200; deleted again, the samples returned. |
 | Contrast (`contrast.js`), 37 text/background pairs (7 added for the rate board, hero and reserve steps) | **37/37 at AA** after one fix: sage text on the sand ticket (4.03:1) was darkened to `#46553d`. |
-| Lighthouse 13.9, front page (2026-12-18) | Desktop: 100 in every category. Mobile: Performance 97–98, Accessibility, Best Practices and SEO 100. Agentic browsing (AI) 2/2. Best Practices was measured on `http://localhost` (a secure origin), because `imbakan.test` has no HTTPS here. |
+| Lighthouse 13.9, front page (2026-12-18) | **100 in every category on mobile and desktop** (3 runs each), agentic browsing (AI) 2/2. Mobile: FCP/LCP 0.8 s, TBT about 65 ms, CLS 0. Measured on `http://localhost` (a secure origin) with gzip on and Chrome's headless shell; see the note under *Not verified*. |
 | Weight, front page | HTML 22 KB gzipped (118 KB raw); theme CSS 11 KB and JS 10 KB gzipped; fonts 95 KB; no libraries, no third-party requests. |
 
 **Bugs found and fixed during QA:** first-pass sizes were too large (a 1-bed came out as a 10×20, now
@@ -192,7 +192,7 @@ The scripts expect Chrome at `C:/Program Files/Google/Chrome/Application/chrome.
 - **Screen readers:** no manual pass with NVDA, JAWS or VoiceOver; semantics were checked in code and by script.
 - **Customizer and block editor UI:** settings and the Units details box were exercised through code (theme mods, post meta), not by clicking through wp-admin.
 - **Booking plugin mode:** not tried with a real plugin's shortcode.
-- **Lighthouse on HTTPS and with compression:** not measured. Antivirus on the test machine strips gzip from Chrome's traffic, so local mobile runs see 173 KB of HTML instead of 33 KB. Best Practices needs HTTPS plus an HTTP→HTTPS redirect on the real host.
+- **Lighthouse on a real host:** not measured. Locally, antivirus strips gzip from the installed Chrome's traffic (it sees 173 KB of HTML instead of 33 KB, and mobile Performance drops to about 98), so the runs above used Google's standalone headless shell with PHP output compression switched on for the test. Laragon's PHP has no opcache, so the server takes about 300 ms per page; a host with opcache is faster. Best Practices needs HTTPS plus an HTTP→HTTPS redirect on the real host.
 - **Other:** no W3C validator or Theme Check plugin run; no translation `.pot` generated (no WP-CLI here); strings built in JavaScript are English only.
 
 ## Screenshots

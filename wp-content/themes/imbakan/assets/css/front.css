@@ -2310,3 +2310,54 @@
 .ib-form__errors {
 	scroll-margin-top: calc(var(--ib-header-h) + 16px);
 }
+
+/* ================= Rendering ================= */
+
+/* Sections below the hero skip layout and paint until they come near the screen, which keeps the
+ * first layout of this long page small. --ib-cis is each section's usual height, so the page keeps
+ * about its real length before they render. In-page links turn this off first (site.js), so jumps
+ * land exactly. */
+.ib-main > section:not(.ib-hero),
+.ib-footer {
+	content-visibility: auto;
+	contain-intrinsic-size: auto var(--ib-cis, 1000px);
+}
+
+.ib-cv-off .ib-main > section,
+.ib-cv-off .ib-footer {
+	content-visibility: visible;
+}
+
+#units { --ib-cis: 1060px; }
+#calculator { --ib-cis: 1660px; }
+#arizona { --ib-cis: 1320px; }
+#security { --ib-cis: 620px; }
+#reviews { --ib-cis: 760px; }
+#reserve { --ib-cis: 1050px; }
+#location { --ib-cis: 950px; }
+#faq { --ib-cis: 890px; }
+.ib-footer { --ib-cis: 560px; }
+
+@media (max-width: 1023px) {
+	#units { --ib-cis: 1670px; }
+	#calculator { --ib-cis: 2630px; }
+	#arizona { --ib-cis: 1130px; }
+	#security { --ib-cis: 630px; }
+	#reviews { --ib-cis: 820px; }
+	#reserve { --ib-cis: 1490px; }
+	#location { --ib-cis: 1360px; }
+	#faq { --ib-cis: 990px; }
+	.ib-footer { --ib-cis: 1030px; }
+}
+
+@media (max-width: 767px) {
+	#units { --ib-cis: 1855px; }
+	#calculator { --ib-cis: 3600px; }
+	#arizona { --ib-cis: 1560px; }
+	#security { --ib-cis: 800px; }
+	#reviews { --ib-cis: 1070px; }
+	#reserve { --ib-cis: 1920px; }
+	#location { --ib-cis: 1190px; }
+	#faq { --ib-cis: 1160px; }
+	.ib-footer { --ib-cis: 1430px; }
+}

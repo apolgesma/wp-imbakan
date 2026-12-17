@@ -2,6 +2,23 @@
 (function () {
 	'use strict';
 
+	/* ---------- In-page links: render every section before the jump ----------
+	 * Off-screen front-page sections skip rendering (content-visibility in front.css) and hold a
+	 * placeholder height. Before a jump to an anchor, render them all so it lands exactly.
+	 */
+	var renderAll = function () {
+		document.documentElement.classList.add('ib-cv-off');
+	};
+	if (location.hash) {
+		renderAll();
+	}
+	document.addEventListener('click', function (e) {
+		var link = e.target.closest ? e.target.closest('a[href*="#"]') : null;
+		if (link && link.hash && link.pathname === location.pathname) {
+			renderAll();
+		}
+	}, true);
+
 	/* ---------- Menu toggle ---------- */
 	var toggle = document.querySelector('[data-ib-nav-toggle]');
 	var nav = document.querySelector('[data-ib-nav]');
