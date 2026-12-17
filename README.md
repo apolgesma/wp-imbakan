@@ -108,13 +108,49 @@ PLAN.md        the brief and the build plan
 
 Requirements: WordPress 6.5+ (built and tested on 7.1.5), PHP 8.0+ (tested on 8.3).
 
-1. Copy `wp-content/themes/imbakan` into `wp-content/themes/`, or zip it and upload it under Appearance → Themes → Add New.
+1. Upload `imbakan.zip` under Appearance → Themes → Add New → Upload Theme, or copy `wp-content/themes/imbakan` into `wp-content/themes/`. To build the zip from the repository: `git archive --format=zip --prefix=imbakan/ -o imbakan.zip HEAD:wp-content/themes/imbakan` (committed files only, with the `imbakan/` folder WordPress expects).
 2. Activate **Imbakan**. Activation flushes the rewrite rules, so `/units/` works at once.
 3. Appearance → Customize → *Imbakan business*: set the real name, phone, address, hours and offer.
 4. Optionally add *Units* and assign menus.
 5. Only when **every** name, price, review and figure on the site is real, untick *Demo mode*.
 
-Local setup used here: Laragon on Windows, `http://imbakan.test`.
+Local setup used here: Laragon on Windows, `https://imbakan.test`.
+
+### Local HTTPS (Laragon)
+
+Laragon's Apache already listens on port 443 with `mod_ssl` loaded; it only needs a certificate and a
+virtual host. Nothing below touches Laragon's generated `auto.*.conf` files or the other sites.
+
+1. **A local certificate authority, limited to `.test`.** In `C:\laragon\etc\ssl\imbakan\`, `ca.crt` and
+   `ca.key` (`ca.cnf`) are a CA named *Laragon local CA (imbakan, .test only)*. Its name constraints
+   allow only `.test` names, so even trusted it cannot vouch for a real website. Valid 10 years.
+2. **The site certificate.** `imbakan.test.crt` and `imbakan.test.key` (`leaf.cnf`), for `imbakan.test`
+   and `*.imbakan.test`, signed by that CA, valid 825 days (to March 2029). To renew:
+
+   ```sh
+   cd /c/laragon/etc/ssl/imbakan
+   openssl req -newkey rsa:2048 -nodes -keyout imbakan.test.key -out imbakan.test.csr -config leaf.cnf
+   openssl x509 -req -in imbakan.test.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out imbakan.test.crt -days 825 -extfile leaf.cnf -extensions ext
+   ```
+
+3. **Trust.** The CA is in the Windows user's *Trusted Root Certification Authorities*
+   (`certutil -user -addstore Root ca.crt`, confirmed in a Windows dialog). Chrome and Edge use that
+   store; Firefox has its own and shows a warning.
+4. **The HTTPS virtual host.** `C:\laragon\etc\apache2\sites-enabled\imbakan.test-ssl.conf`: a `*:443` host
+   for the same document root with `SSLEngine on` and the two files above. It is a separate file because
+   Laragon rewrites `auto.imbakan.test.conf`. Reload Laragon after changing it.
+5. **HTTP → HTTPS.** At the top of the site's `.htaccess`, above the WordPress block (which WordPress
+   rewrites), a `RewriteCond %{HTTPS} off` rule sends every `http://` request to the same path and query
+   on `https://` with a 301. `.htaccess` is not in the repository.
+
+`wp-config.php` builds `WP_HOME` and `WP_SITEURL` from the request scheme, so WordPress links follow
+whichever protocol was used, with no database change.
+
+To undo: delete `imbakan.test-ssl.conf`, the `etc\ssl\imbakan` folder and the redirect block in
+`.htaccess`, run `certutil -user -delstore Root "Laragon local CA (imbakan, .test only)"`, and reload Laragon.
+
+On a real host, use its certificate (most offer Let's Encrypt) and its own HTTPS redirect, or the same
+`.htaccess` block.
 
 ## GitHub
 
@@ -162,7 +198,7 @@ Run on 2026-12-03 against the local site, with the installed Chrome driven by Pl
 | Calculator geometry (`calc-check.js`) | Pass: every packing of every preset in every size, plus 400 random item mixes in every size, has no overlaps, nothing outside the floor or in the walkway, and every piece placed. |
 | Units post vs. samples | Pass: a test unit replaced the samples on the front page, its single page and `/units/` returned 200; deleted again, the samples returned. |
 | Contrast (`contrast.js`), 37 text/background pairs (7 added for the rate board, hero and reserve steps) | **37/37 at AA** after one fix: sage text on the sand ticket (4.03:1) was darkened to `#46553d`. |
-| Lighthouse 13.9, front page (2026-12-18) | **100 in every category on mobile and desktop** (3 runs each), agentic browsing (AI) 2/2. Mobile: FCP/LCP 0.8 s, TBT about 65 ms, CLS 0. Measured on `http://localhost` (a secure origin) with gzip on and Chrome's headless shell; see the note under *Not verified*. |
+| Lighthouse 13.9, front page (2026-12-18) | **100 in every category on mobile and desktop** (3 runs each), agentic browsing (AI) 2/2. Mobile: FCP/LCP 0.8 s, TBT about 65 ms, CLS 0. Measured on `http://localhost` (a secure origin) with gzip on and Chrome's headless shell; see the note under *Not verified*. On `https://imbakan.test` (see *Local HTTPS*): Best Practices, Accessibility, SEO 100, `http://` redirects with a 301. |
 | Weight, front page | HTML 22 KB gzipped (118 KB raw); theme CSS 11 KB and JS 10 KB gzipped; fonts 95 KB; no libraries, no third-party requests. |
 
 **Bugs found and fixed during QA:** first-pass sizes were too large (a 1-bed came out as a 10×20, now
@@ -192,7 +228,7 @@ The scripts expect Chrome at `C:/Program Files/Google/Chrome/Application/chrome.
 - **Screen readers:** no manual pass with NVDA, JAWS or VoiceOver; semantics were checked in code and by script.
 - **Customizer and block editor UI:** settings and the Units details box were exercised through code (theme mods, post meta), not by clicking through wp-admin.
 - **Booking plugin mode:** not tried with a real plugin's shortcode.
-- **Lighthouse on a real host:** not measured. Locally, antivirus strips gzip from the installed Chrome's traffic (it sees 173 KB of HTML instead of 33 KB, and mobile Performance drops to about 98), so the runs above used Google's standalone headless shell with PHP output compression switched on for the test. Laragon's PHP has no opcache, so the server takes about 300 ms per page; a host with opcache is faster. Best Practices needs HTTPS plus an HTTP→HTTPS redirect on the real host.
+- **Lighthouse on a real host:** not measured. Locally, antivirus strips gzip from the installed Chrome's traffic (it sees 173 KB of HTML instead of 33 KB, and mobile Performance drops to about 98), so the runs above used Google's standalone headless shell with PHP output compression switched on for the test. Laragon's PHP has no opcache, so the server takes about 300 ms per page; a host with opcache is faster. Best Practices needs HTTPS and an HTTP→HTTPS redirect on the real host too (both set up locally, see *Local HTTPS*). Lighthouse started on an `http://` address always flags that first request as insecure; test the `https://` address.
 - **Other:** no W3C validator or Theme Check plugin run; no translation `.pot` generated (no WP-CLI here); strings built in JavaScript are English only.
 
 ## Screenshots
