@@ -563,6 +563,17 @@
 		}, 200);
 	});
 
+	/* ---------- Mobile result bar: sticks once the inputs reach the upper part of the screen ---------- */
+	if (peek) {
+		if ('IntersectionObserver' in window) {
+			new IntersectionObserver(function (entries) {
+				peek.classList.toggle('is-stuck', entries[entries.length - 1].isIntersecting);
+			}, { rootMargin: '0px 0px -60% 0px' }).observe(peek.parentNode);
+		} else {
+			peek.classList.add('is-stuck');
+		}
+	}
+
 	/* ---------- Start: one-bedroom apartment ---------- */
 	live.hidden = false;
 	var start = root.querySelector('[data-ib-preset="one_bed"]');

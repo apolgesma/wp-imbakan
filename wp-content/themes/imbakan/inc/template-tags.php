@@ -140,3 +140,37 @@ function imbakan_brand() {
 	</a>
 	<?php
 }
+
+/**
+ * Print a vertical colour ramp as flat SVG bands, each a little taller than its step so no seam shows.
+ *
+ * @param float  $x     Left.
+ * @param float  $y     Top.
+ * @param float  $w     Width.
+ * @param float  $h     Height.
+ * @param string $from  Top colour, #RRGGBB.
+ * @param string $to    Bottom colour, #RRGGBB.
+ * @param int    $steps Number of bands.
+ */
+function imbakan_svg_bands( $x, $y, $w, $h, $from, $to, $steps ) {
+	$a    = array_map( 'hexdec', str_split( ltrim( $from, '#' ), 2 ) );
+	$b    = array_map( 'hexdec', str_split( ltrim( $to, '#' ), 2 ) );
+	$step = $h / $steps;
+	for ( $i = 0; $i < $steps; $i++ ) {
+		$k     = $steps > 1 ? $i / ( $steps - 1 ) : 0;
+		$color = '#';
+		foreach ( array( 0, 1, 2 ) as $c ) {
+			$color .= sprintf( '%02X', (int) round( $a[ $c ] + ( $b[ $c ] - $a[ $c ] ) * $k ) );
+		}
+		$top    = $y + $step * $i;
+		$height = $i === $steps - 1 ? $y + $h - $top : $step + 0.5;
+		printf(
+			'<rect x="%1$s" y="%2$s" width="%3$s" height="%4$s" fill="%5$s"/>',
+			esc_attr( $x ),
+			esc_attr( round( $top, 2 ) ),
+			esc_attr( $w ),
+			esc_attr( round( $height, 2 ) ),
+			esc_attr( $color )
+		);
+	}
+}

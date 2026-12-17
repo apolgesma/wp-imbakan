@@ -46,6 +46,7 @@ function imbakan_defaults() {
 		'reserve_mode'      => 'demo',
 		'reserve_shortcode' => '',
 		'demo_mode'         => true,
+		'hide_from_search'  => false,
 	);
 }
 
@@ -61,7 +62,7 @@ function imbakan_mod( $key ) {
 }
 
 /**
- * Whether demo mode is on (ribbon, sample labels, disclaimer, noindex).
+ * Whether demo mode is on (ribbon, sample labels, disclaimer, no structured data).
  *
  * @return bool
  */

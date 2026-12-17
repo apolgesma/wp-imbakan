@@ -59,6 +59,8 @@ function imbakan_enqueue_assets() {
 				isset( $style['deps'] ) ? $style['deps'] : array(),
 				isset( $style['version'] ) ? $style['version'] : $version
 			);
+			// A known path lets WordPress print the file inline instead of render-blocking.
+			wp_style_add_data( $style['handle'], 'path', get_template_directory() . '/' . $style['src'] );
 		}
 	}
 
@@ -78,6 +80,27 @@ function imbakan_enqueue_assets() {
 	}
 }
 add_action( 'wp_enqueue_scripts', 'imbakan_enqueue_assets' );
+
+/**
+ * Room to inline the theme's styles (about 55 KB raw, 11 KB compressed): no blocking CSS requests.
+ *
+ * @param int $limit Bytes.
+ * @return int
+ */
+function imbakan_inline_styles_limit( $limit ) {
+	return max( (int) $limit, 100000 );
+}
+add_filter( 'styles_inline_size_limit', 'imbakan_inline_styles_limit' );
+
+/**
+ * Skip the emoji polyfill: every current browser draws emoji natively.
+ */
+function imbakan_disable_emoji() {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	remove_action( 'wp_enqueue_scripts', 'wp_enqueue_emoji_styles' );
+}
+add_action( 'init', 'imbakan_disable_emoji' );
 
 /**
  * Preload critical fonts listed in the manifest.

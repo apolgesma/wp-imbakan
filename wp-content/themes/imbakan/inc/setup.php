@@ -1,6 +1,6 @@
 <?php
 /**
- * Theme supports, menus, demo-mode head tags.
+ * Theme supports, menus, search visibility, head tags.
  *
  * @package Imbakan
  */
@@ -76,13 +76,13 @@ function imbakan_content_width() {
 add_action( 'after_setup_theme', 'imbakan_content_width', 0 );
 
 /**
- * Demo mode: keep the site out of search engines.
+ * Keep the site out of search engines when the Customizer setting asks for it.
  *
  * @param array $robots Robots directives.
  * @return array
  */
 function imbakan_robots( $robots ) {
-	if ( imbakan_is_demo() ) {
+	if ( imbakan_mod( 'hide_from_search' ) ) {
 		$robots['noindex']  = true;
 		$robots['nofollow'] = true;
 	}
@@ -91,13 +91,13 @@ function imbakan_robots( $robots ) {
 add_filter( 'wp_robots', 'imbakan_robots' );
 
 /**
- * Demo mode: robots.txt disallows everything.
+ * Robots.txt disallows everything while the site is hidden from search engines.
  *
  * @param string $output Robots.txt.
  * @return string
  */
 function imbakan_robots_txt( $output ) {
-	if ( imbakan_is_demo() ) {
+	if ( imbakan_mod( 'hide_from_search' ) ) {
 		return "User-agent: *\nDisallow: /\n";
 	}
 	return $output;
@@ -112,6 +112,11 @@ function imbakan_head_meta() {
 		printf( '<meta name="description" content="%s">' . "\n", esc_attr( imbakan_mod( 'tagline' ) ) );
 	}
 	echo '<meta name="theme-color" content="#182033">' . "\n";
+	if ( ! has_site_icon() ) {
+		// The brand mark, so browsers don't fetch /favicon.ico (which WordPress redirects to its own logo).
+		$icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="3" fill="#182033"/><path d="M7 16 20 8l13 8v17H7z" fill="#A3432A"/><path d="M11 19h18v14H11z" fill="#F4EEE3"/><path d="M11 22h18M11 25h18M11 28h18M11 31h18" stroke="#182033" stroke-width="1.2"/><circle cx="31" cy="9" r="3.2" fill="#F2B13A"/></svg>';
+		printf( '<link rel="icon" href="%s">' . "\n", esc_attr( 'data:image/svg+xml,' . rawurlencode( $icon ) ) );
+	}
 }
 add_action( 'wp_head', 'imbakan_head_meta', 1 );
 

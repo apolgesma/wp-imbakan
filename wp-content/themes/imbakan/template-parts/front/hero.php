@@ -55,19 +55,6 @@ $imbakan_doors = array(
 				<svg class="ib-facade__svg" viewBox="0 0 640 620" role="img" aria-labelledby="ib-facade-title">
 					<title id="ib-facade-title"><?php esc_html_e( 'Illustration: a row of storage units at sunset, the Superstition Mountains behind. Unit B-114 is open; inside it is cool and shaded, with boxes stacked on the floor, and its blue light spills onto the hot pavement.', 'imbakan' ); ?></title>
 					<defs>
-						<linearGradient id="ib-sky" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0" stop-color="#E9A65A"/>
-							<stop offset=".5" stop-color="#F3C98C"/>
-							<stop offset="1" stop-color="#F8E2BD"/>
-						</linearGradient>
-						<linearGradient id="ib-inside" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0" stop-color="#22344F"/>
-							<stop offset="1" stop-color="#3F5F7C"/>
-						</linearGradient>
-						<linearGradient id="ib-spill" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0" stop-color="#BFE0F2" stop-opacity=".75"/>
-							<stop offset="1" stop-color="#BFE0F2" stop-opacity="0"/>
-						</linearGradient>
 						<pattern id="ib-ribs" width="12" height="10" patternUnits="userSpaceOnUse">
 							<rect width="12" height="10" fill="#2B3A55"/>
 							<rect y="0" width="12" height="1.5" fill="#40527A"/>
@@ -76,7 +63,9 @@ $imbakan_doors = array(
 						<clipPath id="ib-door-clip"><rect x="318" y="332" width="112" height="168"/></clipPath>
 					</defs>
 
-					<rect width="640" height="620" fill="url(#ib-sky)"/>
+					<!-- Gradients here are flat painted bands: SVG gradients stall the first paint while their shaders compile. -->
+					<rect width="640" height="620" fill="#F8E2BD"/>
+					<?php imbakan_svg_bands( 0, 0, 640, 340, '#E9A65A', '#F6D9AA', 28 ); ?>
 					<g class="ib-facade__sun">
 						<circle cx="560" cy="246" r="70" fill="#F7C463" opacity=".35"/>
 						<circle cx="560" cy="246" r="40" fill="#F6B53D"/>
@@ -110,7 +99,7 @@ $imbakan_doors = array(
 						?>
 						<rect x="<?php echo esc_attr( $imbakan_x - 6 ); ?>" y="326" width="124" height="174" fill="#E2D3BA"/>
 						<?php if ( $imbakan_open ) : ?>
-							<rect x="318" y="332" width="112" height="168" fill="url(#ib-inside)"/>
+							<?php imbakan_svg_bands( 318, 332, 112, 168, '#22344F', '#3F5F7C', 14 ); ?>
 							<g clip-path="url(#ib-door-clip)">
 								<rect x="326" y="446" width="40" height="54" fill="#D9BF93"/>
 								<rect x="328" y="410" width="36" height="36" fill="#CDAF80"/>
@@ -144,7 +133,25 @@ $imbakan_doors = array(
 
 					<!-- dusk deepens as the page scrolls; the open unit's light stays on top of it -->
 					<rect class="ib-facade__dusk" width="640" height="620" fill="#2B2440" opacity="0"/>
-					<path class="ib-facade__spill" d="M318 500 H430 L470 586 H276Z" fill="url(#ib-spill)"/>
+					<g class="ib-facade__spill" fill="#BFE0F2">
+						<?php
+						// Light spilling from the open door: a trapezoid in bands that fade out away from it.
+						for ( $imbakan_b = 0, $imbakan_n = 10; $imbakan_b < $imbakan_n; $imbakan_b++ ) {
+							$imbakan_y0 = 500 + 86 * $imbakan_b / $imbakan_n;
+							$imbakan_y1 = 500 + 86 * ( $imbakan_b + 1 ) / $imbakan_n;
+							printf(
+								'<path d="M%1$s %2$s H%3$s L%4$s %5$s H%6$sZ" fill-opacity="%7$s"/>',
+								esc_attr( round( 318 - 42 * ( $imbakan_y0 - 500 ) / 86, 2 ) ),
+								esc_attr( round( $imbakan_y0, 2 ) ),
+								esc_attr( round( 430 + 40 * ( $imbakan_y0 - 500 ) / 86, 2 ) ),
+								esc_attr( round( 430 + 40 * ( $imbakan_y1 - 500 ) / 86, 2 ) ),
+								esc_attr( round( $imbakan_y1, 2 ) ),
+								esc_attr( round( 318 - 42 * ( $imbakan_y1 - 500 ) / 86, 2 ) ),
+								esc_attr( round( 0.75 * ( 1 - ( $imbakan_b + 0.5 ) / $imbakan_n ), 3 ) )
+							);
+						}
+						?>
+					</g>
 				</svg>
 
 				<p class="ib-thermo ib-thermo--out">

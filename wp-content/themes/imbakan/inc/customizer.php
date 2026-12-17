@@ -187,7 +187,24 @@ function imbakan_customize_register( $wp_customize ) {
 			'section'     => 'imbakan_demo',
 			'label'       => __( 'Demo mode', 'imbakan' ),
 			'type'        => 'checkbox',
-			'description' => __( 'Shows the demo ribbon, "sample" labels and the footer disclaimer, and keeps search engines out. Untick only when every name, price, review and figure on the site is real.', 'imbakan' ),
+			'description' => __( 'Shows the demo ribbon, "sample" labels and the footer disclaimer, and prints no structured data. Untick only when every name, price, review and figure on the site is real.', 'imbakan' ),
+		)
+	);
+
+	$wp_customize->add_setting(
+		'hide_from_search',
+		array(
+			'default'           => $d['hide_from_search'],
+			'sanitize_callback' => 'imbakan_sanitize_bool',
+		)
+	);
+	$wp_customize->add_control(
+		'hide_from_search',
+		array(
+			'section'     => 'imbakan_demo',
+			'label'       => __( 'Hide from search engines', 'imbakan' ),
+			'type'        => 'checkbox',
+			'description' => __( 'Adds noindex to every page and blocks crawlers in robots.txt.', 'imbakan' ),
 		)
 	);
 }

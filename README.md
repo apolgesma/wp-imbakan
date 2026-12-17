@@ -68,7 +68,8 @@ roll-up door, and copper as the one strong colour (Arizona is the Copper State).
 - **Units post type** (`/units/`), with a *Unit details* box: width, depth, type, price, units left, what fits. While none is published, the front page uses the samples in `inc/demo-content.php`; the calculator and the reservation form read the same data.
 - Inner templates: page, post, blog index, archive, search, 404 ("Unit B-404 is empty"), comments, unit single and unit archive.
 - **One asset manifest** (`assets.json`) with contexts: front-page CSS and JS load only on the front page.
-- Demo mode (on by default): ribbon, sample labels and disclaimer, `noindex`, `robots.txt` disallows everything, and **no** structured data. With demo mode off, the front page prints `SelfStorage` JSON-LD from the Customizer values and the map gets an "Open in Maps" link.
+- Demo mode (on by default): ribbon, sample labels and disclaimer, and **no** structured data. With demo mode off, the front page prints `SelfStorage` JSON-LD from the Customizer values and the map gets an "Open in Maps" link.
+- *Hide from search engines* (same Customizer section, off by default): `noindex, nofollow` on every page and `robots.txt` disallows everything. Tick it on any public copy of the demo you don't want indexed.
 - Prefixes: functions `imbakan_`, CSS classes `ib-`. No styles target WordPress body classes.
 
 ## Structure
@@ -80,7 +81,7 @@ wp-content/themes/imbakan/
     defaults.php        default for every setting
     demo-content.php    sample units, calculator items and presets, reviews, FAQ, Phoenix months
     business.php        hours, unit shape and names, money, reservation prefill
-    setup.php           supports, menus, demo-mode robots, meta description
+    setup.php           supports, menus, search visibility, meta description, favicon
     assets.php          enqueue and preload from assets.json
     customizer.php      panel, settings, sanitizers
     cpt.php             Units post type, meta, details box
@@ -161,7 +162,7 @@ Run on 2026-12-03 against the local site, with the installed Chrome driven by Pl
 | Calculator geometry (`calc-check.js`) | Pass: every packing of every preset in every size, plus 400 random item mixes in every size, has no overlaps, nothing outside the floor or in the walkway, and every piece placed. |
 | Units post vs. samples | Pass: a test unit replaced the samples on the front page, its single page and `/units/` returned 200; deleted again, the samples returned. |
 | Contrast (`contrast.js`), 37 text/background pairs (7 added for the rate board, hero and reserve steps) | **37/37 at AA** after one fix: sage text on the sand ticket (4.03:1) was darkened to `#46553d`. |
-| robots.txt in demo mode | Pass: `Disallow: /`, plus `noindex, nofollow` on every page. |
+| Lighthouse 13.9, front page (2026-12-18) | Desktop: 100 in every category. Mobile: Performance 97–98, Accessibility, Best Practices and SEO 100. Agentic browsing (AI) 2/2. Best Practices was measured on `http://localhost` (a secure origin), because `imbakan.test` has no HTTPS here. |
 | Weight, front page | HTML 22 KB gzipped (118 KB raw); theme CSS 11 KB and JS 10 KB gzipped; fonts 95 KB; no libraries, no third-party requests. |
 
 **Bugs found and fixed during QA:** first-pass sizes were too large (a 1-bed came out as a 10×20, now
@@ -191,7 +192,8 @@ The scripts expect Chrome at `C:/Program Files/Google/Chrome/Application/chrome.
 - **Screen readers:** no manual pass with NVDA, JAWS or VoiceOver; semantics were checked in code and by script.
 - **Customizer and block editor UI:** settings and the Units details box were exercised through code (theme mods, post meta), not by clicking through wp-admin.
 - **Booking plugin mode:** not tried with a real plugin's shortcode.
-- **Other:** no Lighthouse, W3C validator or Theme Check plugin run; no translation `.pot` generated (no WP-CLI here); strings built in JavaScript are English only.
+- **Lighthouse on HTTPS and with compression:** not measured. Antivirus on the test machine strips gzip from Chrome's traffic, so local mobile runs see 173 KB of HTML instead of 33 KB. Best Practices needs HTTPS plus an HTTP→HTTPS redirect on the real host.
+- **Other:** no W3C validator or Theme Check plugin run; no translation `.pot` generated (no WP-CLI here); strings built in JavaScript are English only.
 
 ## Screenshots
 
